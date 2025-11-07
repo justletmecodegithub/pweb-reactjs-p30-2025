@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
@@ -71,3 +72,11 @@ export default defineConfig([
   },
 ])
 ```
+=======
+# pweb-reactjs-p30-2025
+| Nama | NRP |
+| :---- | :---: |
+| Muhammad Ahsani Taqwiim Rakhman | 5027241099   |
+| Andi Naufal Zaki | 5027241059 |
+| Salsa Bil Ulla | 5027241052 |
+>>>>>>> 9c8508e738841aed9cac7d0047125e5e1db583c6
