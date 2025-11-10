@@ -1,25 +1,18 @@
-import React, { useContext, useEffect } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/authcontext";
+import type { ReactNode } from "react";
 
-interface ProtectedProps {
-  children: React.ReactElement;
+interface ProtectedRouteProps {
+  children: ReactNode;
 }
 
-export default function ProtectedRoute({ children }: ProtectedProps) {
+export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { token } = useContext(AuthContext);
-  const location = useLocation();
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (token && location.pathname === "/login") {
-      navigate("/");
-    }
-  }, [token, location, navigate]);
-
-  if (!token && location.pathname !== "/login") {
+  if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  return children;
+  return <>{children}</>;
 }

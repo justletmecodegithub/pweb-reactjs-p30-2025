@@ -1,7 +1,7 @@
 import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../context/authcontext";
-import api from "../services/api"; // axios baseURL = http://localhost:8080
+import api from "../services/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -18,18 +18,16 @@ export default function Login() {
     setLoading(true);
 
     try {
-      // POST /auth/login
       const res = await api.post("/auth/login", {
         email,
         password,
       });
 
-      // ambil token dari data.access_token
       const token = res.data?.data?.access_token;
 
       if (token) {
-        setToken(token); // simpan ke context & localStorage
-        setTimeout(() => navigate("/"), 100); // redirect ke BooksList
+        setToken(token);
+        setTimeout(() => navigate("/"), 100);
       } else {
         setError("Token tidak ditemukan di response backend");
       }
@@ -68,7 +66,8 @@ export default function Login() {
           boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
         }}
       >
-        <h2>Login</h2>
+        <h2 style={{ textAlign: "center", margin: 0 }}>Login</h2>
+        
         <input
           type="email"
           placeholder="Email"
@@ -76,6 +75,7 @@ export default function Login() {
           onChange={(e) => setEmail(e.target.value)}
           required
         />
+        
         <input
           type="password"
           placeholder="Password"
@@ -83,10 +83,16 @@ export default function Login() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        
         <button type="submit" disabled={loading}>
           {loading ? "Loading..." : "Login"}
         </button>
-        {error && <p style={{ color: "red" }}>{error}</p>}
+
+        <p style={{ textAlign: "center", margin: 0 }}>
+          Belum punya akun? <Link to="/register">Register di sini</Link>
+        </p>
+
+        {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
       </form>
     </div>
   );
