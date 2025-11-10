@@ -29,13 +29,13 @@ export default function Login() {
         setToken(token);
         setTimeout(() => navigate("/"), 100);
       } else {
-        setError("Token tidak ditemukan di response backend");
+        setError("Token not found in backend response");
       }
     } catch (err: any) {
       const msg =
         err.response?.data?.message ||
         err.message ||
-        "Login gagal, periksa koneksi server";
+        "Login failed, check server connection";
       setError(msg);
     } finally {
       setLoading(false);
@@ -45,55 +45,137 @@ export default function Login() {
   return (
     <div
       style={{
+        minHeight: "100vh",
         display: "flex",
-        height: "100vh",
-        justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#f5f5f5",
+        justifyContent: "center",
+        background: "linear-gradient(135deg, #0a0a0a 0%, #1a0a0a 50%, #2a0a0a 100%)",
+        padding: "1rem",
       }}
     >
-      <form
-        onSubmit={handleSubmit}
+      <div
         style={{
-          display: "flex",
-          flexDirection: "column",
-          width: 300,
-          gap: 10,
-          border: "1px solid #ccc",
-          borderRadius: 12,
-          padding: 20,
-          backgroundColor: "white",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+          background: "rgba(17, 24, 39, 0.8)",
+          border: "1px solid rgba(220, 38, 38, 0.2)",
+          borderRadius: "16px",
+          padding: "3rem",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
+          width: "100%",
+          maxWidth: "400px",
+          backdropFilter: "blur(10px)",
         }}
       >
-        <h2 style={{ textAlign: "center", margin: 0 }}>Login</h2>
-        
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        
-        <button type="submit" disabled={loading}>
-          {loading ? "Loading..." : "Login"}
-        </button>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+          <h1
+            style={{
+              margin: "0 0 0.5rem 0",
+              background: "linear-gradient(135deg, #ffffff 0%, #dc2626 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              fontSize: "2em",
+            }}
+          >
+            BLOODMOON BOOKS
+          </h1>
+          <p style={{ color: "#9ca3af", margin: 0 }}>
+            Sign in to your account
+          </p>
+        </div>
 
-        <p style={{ textAlign: "center", margin: 0 }}>
-          Belum punya akun? <Link to="/register">Register di sini</Link>
-        </p>
+        {/* Login Form */}
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+          <div>
+            <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#d1d5db" }}>
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-        {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
-      </form>
+          <div>
+            <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#d1d5db" }}>
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            disabled={loading}
+            style={{
+              padding: "1rem",
+              fontSize: "1.1em",
+              marginTop: "0.5rem",
+            }}
+          >
+            {loading ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                <div className="loading">Signing In</div>
+              </div>
+            ) : (
+              "Sign In"
+            )}
+          </button>
+
+          {error && (
+            <div
+              style={{
+                background: "rgba(239, 68, 68, 0.1)",
+                color: "#ef4444",
+                padding: "1rem",
+                borderRadius: "8px",
+                textAlign: "center",
+                border: "1px solid rgba(239, 68, 68, 0.3)",
+              }}
+            >
+              {error}
+            </div>
+          )}
+        </form>
+
+        {/* Register Link */}
+        <div style={{ textAlign: "center", marginTop: "2rem", paddingTop: "2rem", borderTop: "1px solid #374151" }}>
+          <p style={{ color: "#9ca3af", margin: "0 0 1rem 0" }}>
+            Don't have an account?
+          </p>
+          <Link
+            to="/register"
+            style={{
+              display: "inline-block",
+              padding: "0.75rem 1.5rem",
+              background: "transparent",
+              color: "#dc2626",
+              border: "1px solid #dc2626",
+              borderRadius: "8px",
+              textDecoration: "none",
+              fontWeight: "600",
+              transition: "all 0.3s ease",
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.background = "#dc2626";
+              e.currentTarget.style.color = "white";
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.color = "#dc2626";
+            }}
+          >
+            Create Account
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

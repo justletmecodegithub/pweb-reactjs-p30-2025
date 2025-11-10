@@ -27,7 +27,6 @@ export default function BooksList() {
   const [totalPages, setTotalPages] = useState(1);
   const navigate = useNavigate();
 
-  // 🧠 ambil daftar buku
   const fetchBooks = async () => {
     setLoading(true);
     try {
@@ -47,11 +46,11 @@ export default function BooksList() {
         setError("");
       } else {
         setBooks([]);
-        setError("Data buku tidak valid");
+        setError("Invalid book data");
       }
     } catch (err: any) {
       console.error("Fetch error:", err);
-      setError(err.response?.data?.message || "Gagal memuat data buku");
+      setError(err.response?.data?.message || "Failed to load books");
     } finally {
       setLoading(false);
     }
@@ -61,289 +60,260 @@ export default function BooksList() {
     fetchBooks();
   }, [token, search, orderByTitle, orderByPublishDate, page]);
 
-  // 🗑️ hapus buku
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Yakin ingin menghapus buku ini?")) return;
+    if (!window.confirm("Are you sure you want to delete this book?")) return;
     try {
       await api.delete(`/books/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      alert("✅ Buku berhasil dihapus");
-      fetchBooks(); // refresh list
+      alert("Book deleted successfully");
+      fetchBooks();
     } catch (err: any) {
       console.error("Delete error:", err);
-      alert(err.response?.data?.message || "❌ Gagal menghapus buku");
+      alert(err.response?.data?.message || "Failed to delete book");
     }
   };
 
   if (loading) return (
-    <div style={{ padding: 20, textAlign: 'center' }}>
-      <p>Loading...</p>
+    <div className="container">
+      <div style={{ textAlign: 'center', padding: '4rem' }}>
+        <div className="loading">
+          <h3 style={{ color: '#dc2626' }}>Loading Books</h3>
+        </div>
+      </div>
     </div>
   );
 
   if (error) return (
-    <div style={{ padding: 20 }}>
-      <p style={{ color: "red" }}>{error}</p>
-      <button onClick={() => navigate("/")}>Kembali</button>
+    <div className="container">
+      <div className="card" style={{ textAlign: 'center', marginTop: '2rem' }}>
+        <p style={{ color: "#ef4444", fontSize: '1.1em' }}>{error}</p>
+        <button onClick={() => navigate("/")} style={{ marginTop: '1rem' }}>
+          Return Home
+        </button>
+      </div>
     </div>
   );
 
   return (
-    <div style={{ padding: 20 }}>
-      <h1 style={{ marginBottom: 10 }}>📚 Daftar Buku</h1>
-
-      {/* 🔘 Tombol navigasi utama */}
-      <div style={{ display: "flex", gap: "10px", marginBottom: 10, flexWrap: 'wrap' }}>
-        <button
-          onClick={() => navigate("/books/add")}
-          style={{ backgroundColor: "#4CAF50", color: "white" }}
-        >
-          ➕ Tambah Buku
-        </button>
-        <button
-          onClick={() => navigate("/transactions")}
-          style={{ backgroundColor: "#007bff", color: "white" }}
-        >
-          🛒 Lihat Transaksi
-        </button>
-        <button
-          onClick={() => navigate("/transactions/statistics")}
-          style={{ backgroundColor: "#9b59b6", color: "white" }}
-        >
-          📊 Statistik
-        </button>
-      </div>
-
-      {/* 🔍 Search */}
-      <div style={{ marginTop: 10, marginBottom: 15 }}>
-        <input
-          placeholder="Cari buku (judul, penulis, penerbit)..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ 
-            padding: "8px 12px", 
-            width: "300px", 
-            maxWidth: "100%",
-            border: "1px solid #ddd",
-            borderRadius: "4px"
-          }}
-        />
-      </div>
-
-      {/* 🧭 Sorting */}
-      <div style={{ 
-        marginBottom: 20, 
-        display: "flex", 
-        gap: 15, 
-        flexWrap: "wrap",
-        alignItems: "center"
-      }}>
-        <div>
-          <label>Urutkan Judul: </label>
-          <select
-            value={orderByTitle}
-            onChange={(e) => setOrderByTitle(e.target.value as "asc" | "desc")}
-            style={{ padding: "4px 8px", marginLeft: "5px" }}
-          >
-            <option value="asc">A → Z</option>
-            <option value="desc">Z → A</option>
-          </select>
-        </div>
-
-        <div>
-          <label>Urutkan Tahun: </label>
-          <select
-            value={orderByPublishDate}
-            onChange={(e) => setOrderByPublishDate(e.target.value as "asc" | "desc")}
-            style={{ padding: "4px 8px", marginLeft: "5px" }}
-          >
-            <option value="asc">Terlama → Terbaru</option>
-            <option value="desc">Terbaru → Terlama</option>
-          </select>
-        </div>
-      </div>
-
-      {/* 📖 List Buku */}
-      <div style={{ marginTop: 20 }}>
-        {books.length === 0 ? (
-          <div style={{ 
-            textAlign: 'center', 
-            padding: '40px',
-            color: '#666'
-          }}>
-            <p>Tidak ada buku ditemukan.</p>
-            {search && (
-              <button 
-                onClick={() => setSearch('')}
-                style={{ marginTop: '10px' }}
-              >
-                Hapus Pencarian
-              </button>
-            )}
+    <div className="container">
+      {/* Header Section */}
+      <div className="card" style={{ marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <h1 style={{ 
+              background: 'linear-gradient(135deg, #ffffff 0%, #dc2626 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              margin: 0 
+            }}>
+              Book Collection
+            </h1>
+            <p style={{ color: '#9ca3af', margin: '0.5rem 0 0 0' }}>
+              Manage your book inventory
+            </p>
           </div>
-        ) : (
+          
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => navigate("/books/add")}
+            >
+              Add New Book
+            </button>
+            <button
+              onClick={() => navigate("/transactions")}
+              className="secondary"
+            >
+              View Transactions
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Search & Filter Section */}
+      <div className="card" style={{ marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: '1rem', alignItems: 'end' }}>
+          {/* Search */}
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#d1d5db' }}>
+              Search Books
+            </label>
+            <input
+              placeholder="Search by title, author, or publisher..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          {/* Sort Title */}
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#d1d5db' }}>
+              Sort Title
+            </label>
+            <select
+              value={orderByTitle}
+              onChange={(e) => setOrderByTitle(e.target.value as "asc" | "desc")}
+              style={{ minWidth: '120px' }}
+            >
+              <option value="asc">A → Z</option>
+              <option value="desc">Z → A</option>
+            </select>
+          </div>
+
+          {/* Sort Year */}
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#d1d5db' }}>
+              Sort Year
+            </label>
+            <select
+              value={orderByPublishDate}
+              onChange={(e) => setOrderByPublishDate(e.target.value as "asc" | "desc")}
+              style={{ minWidth: '140px' }}
+            >
+              <option value="asc">Oldest First</option>
+              <option value="desc">Newest First</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Books Grid */}
+      {books.length === 0 ? (
+        <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
+          <h3 style={{ color: '#9ca3af' }}>No Books Found</h3>
+          <p style={{ color: '#6b7280' }}>
+            {search ? 'Try adjusting your search terms' : 'Get started by adding your first book'}
+          </p>
+          {search && (
+            <button 
+              onClick={() => setSearch('')}
+              style={{ marginTop: '1rem' }}
+              className="secondary"
+            >
+              Clear Search
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
           <div style={{ 
             display: 'grid', 
-            gap: '15px',
+            gap: '1.5rem',
             gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))'
           }}>
             {books.map((book) => (
-              <div
-                key={book.id}
-                style={{
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  padding: "15px",
-                  backgroundColor: "white",
-                  boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                }}
-              >
+              <div key={book.id} className="card">
+                {/* Book Header */}
                 <div
                   onClick={() => navigate(`/books/${book.id}`)}
                   style={{ 
-                    cursor: "pointer", 
-                    marginBottom: "10px" 
+                    cursor: 'pointer',
+                    marginBottom: '1rem'
                   }}
                 >
                   <h3 style={{ 
-                    margin: "0 0 8px 0", 
-                    color: "#2c3e50",
-                    fontSize: "1.2em"
+                    margin: '0 0 0.5rem 0',
+                    color: '#ffffff',
+                    fontSize: '1.3em',
+                    lineHeight: '1.4'
                   }}>
                     {book.title}
                   </h3>
-                  <p style={{ 
-                    margin: "4px 0", 
-                    color: "#555",
-                    fontSize: "0.95em"
-                  }}>
-                    <strong>Penulis:</strong> {book.writer}
-                  </p>
-                  <p style={{ 
-                    margin: "4px 0", 
-                    color: "#555",
-                    fontSize: "0.95em"
-                  }}>
-                    <strong>Penerbit:</strong> {book.publisher} ({book.publication_year})
-                  </p>
-                  <p style={{ 
-                    margin: "4px 0", 
-                    color: "#555",
-                    fontSize: "0.95em"
-                  }}>
-                    <strong>Genre:</strong> {book.genre || "Tidak ada genre"}
-                  </p>
-                  <div style={{ 
-                    display: "flex", 
-                    gap: "15px",
-                    marginTop: "8px"
-                  }}>
-                    <span style={{ 
-                      color: "#27ae60", 
-                      fontWeight: "bold",
-                      fontSize: "1.1em"
-                    }}>
-                      💰 Rp {book.price.toLocaleString()}
-                    </span>
-                    <span style={{ 
-                      color: book.stock_quantity > 0 ? "#3498db" : "#e74c3c",
-                      fontWeight: "bold"
-                    }}>
-                      🧾 Stok: {book.stock_quantity}
-                    </span>
+                  
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <BookDetailItem label="Author" value={book.writer} />
+                    <BookDetailItem label="Publisher" value={book.publisher} />
+                    <BookDetailItem label="Year" value={book.publication_year.toString()} />
+                    <BookDetailItem label="Genre" value={book.genre || "No Genre"} />
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
+                      <span style={{ 
+                        color: "#10b981", 
+                        fontWeight: "bold",
+                        fontSize: "1.1em"
+                      }}>
+                        Rp {book.price.toLocaleString()}
+                      </span>
+                      <span className={`badge ${book.stock_quantity > 0 ? 'badge-success' : 'badge-error'}`}>
+                        {book.stock_quantity > 0 ? `${book.stock_quantity} in stock` : 'Out of stock'}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
+                {/* Action Buttons */}
                 <div style={{ 
                   display: "flex", 
-                  gap: "8px",
-                  borderTop: "1px solid #eee",
-                  paddingTop: "10px",
-                  marginTop: "10px"
+                  gap: "0.5rem",
+                  borderTop: "1px solid #374151",
+                  paddingTop: "1rem"
                 }}>
                   <button
                     onClick={() => navigate(`/books/edit/${book.id}`)}
-                    style={{ 
-                      flex: 1,
-                      backgroundColor: "#f39c12",
-                      color: "white",
-                      border: "none",
-                      padding: "8px 12px",
-                      borderRadius: "4px",
-                      cursor: "pointer"
-                    }}
+                    className="secondary"
+                    style={{ flex: 1 }}
                   >
-                    ✏️ Edit
+                    Edit
                   </button>
                   <button
                     onClick={() => handleDelete(book.id)}
-                    style={{ 
-                      flex: 1,
-                      backgroundColor: "#e74c3c",
-                      color: "white",
-                      border: "none",
-                      padding: "8px 12px",
-                      borderRadius: "4px",
-                      cursor: "pointer"
-                    }}
+                    style={{ flex: 1 }}
                   >
-                    🗑️ Hapus
+                    Delete
                   </button>
                 </div>
               </div>
             ))}
           </div>
-        )}
-      </div>
 
-      {/* ⏩ Pagination */}
-      {books.length > 0 && (
-        <div style={{ 
-          marginTop: 30, 
-          display: "flex", 
-          justifyContent: "center", 
-          alignItems: "center", 
-          gap: 15 
-        }}>
-          <button
-            onClick={() => setPage((p) => Math.max(p - 1, 1))}
-            disabled={page <= 1}
-            style={{
-              padding: "8px 16px",
-              backgroundColor: page <= 1 ? "#bdc3c7" : "#3498db",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              cursor: page <= 1 ? "not-allowed" : "pointer"
-            }}
-          >
-            ⬅ Prev
-          </button>
-          
-          <span style={{ 
-            fontWeight: "bold",
-            color: "#2c3e50"
-          }}>
-            Page {page} of {totalPages}
-          </span>
-          
-          <button
-            onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-            disabled={page >= totalPages}
-            style={{
-              padding: "8px 16px",
-              backgroundColor: page >= totalPages ? "#bdc3c7" : "#3498db",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              cursor: page >= totalPages ? "not-allowed" : "pointer"
-            }}
-          >
-            Next ➡
-          </button>
-        </div>
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="card" style={{ marginTop: '2rem', textAlign: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem' }}>
+                <button
+                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                  disabled={page <= 1}
+                  className="secondary"
+                >
+                  Previous
+                </button>
+                
+                <span style={{ 
+                  fontWeight: "600",
+                  color: "#d1d5db",
+                  minWidth: '100px'
+                }}>
+                  Page {page} of {totalPages}
+                </span>
+                
+                <button
+                  onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+                  disabled={page >= totalPages}
+                  className="secondary"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
+    </div>
+  );
+}
+
+// Helper Component for Book Details
+function BookDetailItem({ 
+  label, 
+  value 
+}: { 
+  label: string; 
+  value: string;
+}) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95em' }}>
+      <span style={{ color: '#9ca3af', minWidth: '70px' }}>{label}:</span>
+      <span style={{ color: '#d1d5db', fontWeight: '500' }}>{value}</span>
     </div>
   );
 }
